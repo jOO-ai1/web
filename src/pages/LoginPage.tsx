@@ -5,8 +5,11 @@ import { FiUser, FiLock, FiLogIn, FiEye, FiEyeOff } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useLang, useTranslation } from '../contexts/LangContext';
+import { useAuthGuard } from '../hooks/useAuthGuard';
+import AuthWarningModal from '../components/AuthWarningModal';
 import GlassCard from '../components/GlassCard';
 import GlassButton from '../components/GlassButton';
+import SocialLogin from '../components/SocialLogin';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -14,6 +17,15 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { lang } = useLang();
   const t = useTranslation();
+  
+  const {
+    showWarning,
+    warningType,
+    handleLoginClick,
+    handleSignUpClick,
+    handleCloseWarning,
+    executePendingAction
+  } = useAuthGuard();
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,13 +59,25 @@ export default function LoginPage() {
     
     setIsLoading(true);
     
-    // Simulate API call
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const result = await login(email, password);
       
-      login({ name: email.split('@')[0], email });
-      showToast(t("loginSuccess"));
-      navigate("/account");
+      if (result.success) {
+        showToast(t("loginSuccess"));
+        // Execute pending action if there was one, otherwise go to account
+        const actionExecuted = executePendingAction();
+        if (!actionExecuted) {
+          navigate("/account");
+        }
+      } else {
+        // Handle different error types
+        if (result.errorType === 'account_not_found') {
+          // Show signup modal for account not found
+          handleSignUpClick();
+        } else {
+          showToast(result.message || (lang === "ar" ? "فشل في تسجيل الدخول" : "Login failed"));
+        }
+      }
     } catch (error) {
       showToast(lang === "ar" ? "حدث خطأ أثناء تسجيل الدخول" : "Login failed");
     } finally {
@@ -66,14 +90,19 @@ export default function LoginPage() {
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
+        transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
         className="max-w-md mx-auto"
       >
         <GlassCard>
           <div className="text-center mb-8">
-            <div className="w-20 h-20 bg-[#d1b16a]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <motion.div 
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.5, type: "spring", stiffness: 200 }}
+              className="w-20 h-20 bg-[#d1b16a]/20 rounded-full flex items-center justify-center mx-auto mb-4"
+            >
               <FiLogIn size={32} className="text-[#d1b16a]" />
-            </div>
+            </motion.div>
             <h1 className="text-3xl font-bold mb-2 text-[#111]">{t("login")}</h1>
             <p className="text-gray-600">
               {lang === "ar" ? "مرحباً بعودتك إلى سوليفا" : "Welcome back to Soleva"}
@@ -144,7 +173,7 @@ export default function LoginPage() {
 
             <GlassButton 
               type="submit" 
-              className="w-full bg-[#d1b16a] text-black border-none hover:bg-[#d1b16a]/80"
+              className="w-full bg-[#d1b16a] text-black border-none hover:bg-[#d1b16a]/80 min-h-[52px] font-bold hover:scale-105 transition-all duration-300"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -157,6 +186,8 @@ export default function LoginPage() {
               )}
             </GlassButton>
           </form>
+
+          <SocialLogin mode="login" onSuccess={() => navigate("/account")} />
 
           <div className="mt-8 text-center">
             <p className="text-gray-600">
@@ -171,6 +202,15 @@ export default function LoginPage() {
           </div>
         </GlassCard>
       </motion.div>
+      
+      {/* Auth Warning Modal */}
+      <AuthWarningModal
+        isOpen={showWarning}
+        onClose={handleCloseWarning}
+        onLogin={handleLoginClick}
+        onSignUp={handleSignUpClick}
+        type={warningType}
+      />
     </div>
   );
 }

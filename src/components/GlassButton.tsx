@@ -4,22 +4,61 @@ import clsx from 'clsx';
 
 interface GlassButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
+  loading?: boolean;
+  modern?: boolean;
 }
 
-export default function GlassButton({ children, className = "", ...props }: GlassButtonProps) {
+export default function GlassButton({ 
+  children, 
+  variant = 'secondary',
+  size = 'md',
+  className = '', 
+  loading = false,
+  disabled,
+  modern = false,
+  ...props 
+}: GlassButtonProps) {
+  const sizeClasses = {
+    sm: 'px-4 py-2 text-sm min-h-[40px]',
+    md: 'px-6 py-3 text-base min-h-[44px]',
+    lg: 'px-8 py-4 text-lg min-h-[48px]'
+  };
+
+  const variantClasses = {
+    primary: 'btn-primary text-[#000000]',
+    secondary: modern ? 'modern-glass-button' : 'btn-secondary', 
+    ghost: 'btn-ghost'
+  };
+
   return (
     <motion.button
-      whileHover={{ scale: 1.07, boxShadow: "0 2px 18px 0 #d1b16a88" }}
-      whileTap={{ scale: 0.96 }}
+      whileHover={{ scale: disabled || loading ? 1 : 1.02 }}
+      whileTap={{ scale: disabled || loading ? 1 : 0.98 }}
+      transition={{ duration: 0.15 }}
       className={clsx(
-        "glass px-6 py-2 text-lg font-semibold uppercase border border-[#d1b16a] rounded-xl transition shadow flex items-center gap-2",
-        "hover:bg-[#d1b16a]/70 hover:text-[#111] disabled:opacity-50 disabled:cursor-not-allowed",
+        'btn',
+        variantClasses[variant],
+        sizeClasses[size],
+        {
+          'opacity-50 cursor-not-allowed': disabled || loading,
+          'cursor-wait': loading
+        },
         className
       )}
+      disabled={disabled || loading}
       {...props}
     >
-      {children}
+      {loading ? (
+        <>
+          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+          <span>Loading...</span>
+        </>
+      ) : (
+        children
+      )}
     </motion.button>
   );
 }

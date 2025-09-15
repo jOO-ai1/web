@@ -1,190 +1,112 @@
 import React, { useState } from 'react';
-import clsx from 'clsx'; // ✅ الحل هنا: استيراد clsx
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { FiMenu, FiX, FiShoppingCart, FiUser, FiGrid, FiBox, FiSun, FiMoon, FiGlobe, FiLogOut } from 'react-icons/fi';
+import { FiX, FiMenu, FiShoppingCart, FiUser, FiHeart } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
-import { useTheme } from '../contexts/ThemeContext';
-import { useLang, useTranslation } from '../contexts/LangContext';
-import GlassButton from './GlassButton';
+import { useFavorites } from '../contexts/FavoritesContext';
+import { useTranslation } from '../contexts/LangContext';
 
 export default function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { cart } = useCart();
-  const { theme, setTheme } = useTheme();
-  const { lang, setLang } = useLang();
+  const { favorites } = useFavorites();
   const t = useTranslation();
+  const navigate = useNavigate();
 
+  const toggleMenu = () => setIsOpen(!isOpen);
+  const closeMenu = () => setIsOpen(false);
+
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    closeMenu();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const menuItems = [
-    { to: "/", icon: <FiGrid />, label: t("home") },
-    { to: "/products", icon: <FiShoppingCart />, label: t("products") },
-    { to: "/collections", icon: <FiBox />, label: t("collections") },
-    { to: "/cart", icon: <FiShoppingCart />, label: t("cart"), badge: cart.length > 0 ? cart.length : null },
-  ];
-
-  const accountItems = user ? [
-    { to: "/account", icon: <FiUser />, label: t("account") },
-    { to: "/orders", icon: <FiBox />, label: t("orders") },
-  ] : [
-    { to: "/login", icon: <FiUser />, label: t("login") },
-    { to: "/register", icon: <FiUser />, label: t("register") },
+    { path: '/', label: t('home'), icon: null },
+    { path: '/products', label: t('collections'), icon: null },
+    { path: '/favorites', label: t('favorites'), icon: FiHeart, badge: favorites.length },
+    { path: '/cart', label: t('cart'), icon: FiShoppingCart, badge: cart.length },
+    { path: '/about', label: t('aboutUs'), icon: null },
+    { path: '/contact', label: t('contactUs'), icon: null },
+    { path: user ? '/account' : '/login', label: user ? t('account') : t('login'), icon: FiUser }
   ];
 
   return (
     <>
+      {/* Mobile Menu Toggle Button */}
       <button
-        onClick={() => setIsOpen(true)}
-        className="md:hidden glass p-2 rounded-lg border border-[#d1b16a]/40"
+        onClick={toggleMenu}
+        className="md:hidden btn btn-ghost p-3 interactive-hover min-h-[44px] min-w-[44px]"
+        aria-label="Toggle mobile menu"
+        aria-expanded={isOpen}
       >
-        <FiMenu size={24} />
+        {isOpen ? <FiX size={20} /> : <FiMenu size={20} />}
       </button>
 
+      {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {isOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/60 z-[100] md:hidden"
-            />
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-50 md:hidden"
+            onClick={closeMenu}
+          >
+            {/* Backdrop with Professional Blur */}
+            <div className="absolute inset-0 bg-black/30 dark:bg-black/60 backdrop-blur-[25px] backdrop-saturate-[200%] backdrop-brightness-95" />
             
-            {/* Menu Panel */}
-            <motion.div
-              initial={{ x: lang === 'ar' ? '100%' : '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: lang === 'ar' ? '100%' : '-100%' }}
-              transition={{ type: "spring", damping: 20, stiffness: 300 }}
-            className={clsx(
-  "fixed top-0 bottom-0 w-4/5 max-w-xs h-screen glass border-r border-[#d1b16a]/40 z-[110] md:hidden overflow-y-auto bg-white",
-  lang === 'ar' ? 'right-0 border-l' : 'left-0'
-)}
-
-            >
-              <div className="p-6">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-8">
-                  <h2 className="text-2xl font-bold text-[#d1b16a] font-montserrat tracking-widest">
-                    {t("menu")}
-                  </h2>
+            {/* Menu Container */}
+            <div className="flex items-center justify-center min-h-screen p-4">
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0, y: 50 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.9, opacity: 0, y: 50 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+                className="w-full max-w-sm"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Menu Card */}
+                <div className="modern-glass-card rounded-2xl p-6 shadow-2xl border border-border-primary backdrop-blur-[50px] backdrop-saturate-[250%] backdrop-brightness-105">
+                  {/* Close Button */}
                   <button
-                    onClick={() => setIsOpen(false)}
-                    className="glass p-2 rounded-lg border border-[#d1b16a]/40 hover:bg-[#d1b16a]/20 transition-colors"
+                    onClick={closeMenu}
+                    className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    aria-label="Close menu"
                   >
-                    <FiX size={20} />
+                    <FiX size={20} className="text-text-primary" />
                   </button>
+
+                  {/* Menu Items */}
+                  <nav className="mt-8 space-y-3">
+                    {menuItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.path}
+                          onClick={() => handleNavigation(item.path)}
+                          className="flex items-center justify-between p-4 rounded-xl bg-white/60 dark:bg-white/10 hover:bg-primary hover:text-black dark:hover:bg-primary dark:hover:text-black transition-all duration-300 group"
+                        >
+                          <div className="flex items-center gap-3">
+                            {Icon && <Icon size={20} />}
+                            <span className="font-semibold text-lg">{item.label}</span>
+                          </div>
+                          {item.badge && item.badge > 0 && (
+                            <span className="bg-red-500 text-white rounded-full w-6 h-6 text-sm font-bold flex items-center justify-center">
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
                 </div>
-
-                {/* User Info */}
-                {user && (
-                  <div className="glass p-4 rounded-xl mb-6 border border-[#d1b16a]/20">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-[#d1b16a]/20 rounded-full flex items-center justify-center">
-                        <FiUser size={20} />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-[#111]">{user.name}</div>
-                        <div className="text-sm text-gray-600">{user.email}</div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Main Navigation */}
-                <nav className="space-y-2 mb-6">
-                  <h3 className="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-3">
-                    {t("menu")}
-                  </h3>
-                  {menuItems.map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#d1b16a]/20 transition-colors relative"
-                    >
-                      {item.icon}
-                      <span className="font-medium">{item.label}</span>
-                      {item.badge && (
-                        <span className="absolute right-3 bg-[#d1b16a] text-black text-xs px-2 py-1 rounded-full">
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  ))}
-                </nav>
-
-                {/* Account Section */}
-                <nav className="space-y-2 mb-6">
-                  <h3 className="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-3">
-                    {t("account")}
-                  </h3>
-                  {accountItems.map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#d1b16a]/20 transition-colors"
-                    >
-                      {item.icon}
-                      <span className="font-medium">{item.label}</span>
-                    </Link>
-                  ))}
-                  
-                  {user && (
-                    <button
-                      onClick={() => {
-                        logout();
-                        setIsOpen(false);
-                      }}
-                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-red-100 transition-colors text-red-600 w-full"
-                    >
-                      <FiLogOut />
-                      <span className="font-medium">{t("logout")}</span>
-                    </button>
-                  )}
-                </nav>
-
-                {/* Settings */}
-                <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-gray-600 uppercase tracking-wider">
-                    {t("settings")}
-                  </h3>
-                  
-                  {/* Theme Toggle */}
-                  <div className="flex items-center justify-between p-3 glass rounded-xl">
-                    <div className="flex items-center gap-3">
-                      {theme === "dark" ? <FiSun /> : <FiMoon />}
-                      <span className="font-medium">{t("appearance")}</span>
-                    </div>
-                    <button
-                      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                      className="px-3 py-1 text-sm bg-[#d1b16a]/20 rounded-lg hover:bg-[#d1b16a]/30 transition-colors"
-                    >
-                      {theme === "dark" ? t("light") : t("dark")}
-                    </button>
-                  </div>
-
-                  {/* Language Toggle */}
-                  <div className="flex items-center justify-between p-3 glass rounded-xl">
-                    <div className="flex items-center gap-3">
-                      <FiGlobe />
-                      <span className="font-medium">{t("language")}</span>
-                    </div>
-                    <button
-                      onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-                      className="px-3 py-1 text-sm bg-[#d1b16a]/20 rounded-lg hover:bg-[#d1b16a]/30 transition-colors"
-                    >
-                      {lang === "ar" ? "EN" : "AR"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </>
+              </motion.div>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

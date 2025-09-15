@@ -1,89 +1,268 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { FiShoppingBag, FiTruck, FiShield, FiHeadphones, FiArrowRight } from 'react-icons/fi';
 import { useLang, useTranslation } from '../contexts/LangContext';
-import { collections, products } from '../data/products';
-import SectionTitle from '../components/SectionTitle';
+import { products } from '../data/products';
+import GlassCard from '../components/GlassCard';
+import GlassButton from '../components/GlassButton';
+import Logo from '../components/Logo';
+import FavoriteButton from '../components/FavoriteButton';
 
 export default function Home() {
   const { lang } = useLang();
   const t = useTranslation();
 
-  return (
-    <div className="container mx-auto py-10 px-4">
-      {/* Hero Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="text-center mb-16"
-      >
-        <h1 className="text-4xl md:text-6xl font-bold mb-6 text-[#111] font-montserrat tracking-wider">
-          {t("slogan")}
-        </h1>
-        <p className="text-xl text-gray-600 mb-8">
-          {lang === "ar" 
-            ? "اكتشف مجموعة فريدة من الأحذية المصرية الفاخرة" 
-            : "Discover a unique collection of luxury Egyptian footwear"
-          }
-        </p>
-      </motion.div>
+  const featuredProducts = products.slice(0, 6);
 
-      {/* Collections */}
-      <SectionTitle>{t("collections")}</SectionTitle>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        {collections.map((col, index) => (
+  const features = [
+    {
+      icon: <FiTruck className="w-8 h-8" />,
+      title: t("freeShipping"),
+      description: lang === 'ar' ? "شحن مجاني للطلبات فوق 500 جنيه" : "Free shipping on orders over 500 EGP"
+    },
+    {
+      icon: <FiShield className="w-8 h-8" />,
+      title: t("securePayment"),
+      description: lang === 'ar' ? "دفع آمن 100%" : "100% secure payment processing"
+    },
+    {
+      icon: <FiHeadphones className="w-8 h-8" />,
+      title: t("customerSupport"),
+      description: lang === 'ar' ? "دعم العملاء على مدار الساعة" : "Round the clock customer support"
+    }
+  ];
+
+  return (
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <section className="section-lg text-center">
+        <div className="container">
           <motion.div
-            key={col.id}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8 }}
+            className="mb-8"
+          >
+            <Logo size="large" className="justify-center mb-8" />
+          </motion.div>
+          
+          <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="mb-6"
           >
-            <Link to={`/collections/${col.id}`}>
-              <div className="glass rounded-2xl shadow-lg overflow-hidden h-80 flex flex-col justify-end relative group">
-                <img 
-                  src={col.image} 
-                  alt={col.name[lang]} 
-                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500" 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="relative z-10 p-6">
-                  <div className="text-2xl font-bold text-white mb-2">{col.name[lang]}</div>
-                  <div className="text-gray-200">{col.desc[lang]}</div>
-                </div>
-              </div>
+            {lang === 'ar' ? 'مرحباً بك في سوليفا' : 'Welcome to Soleva'}
+          </motion.h1>
+          
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="text-xl mb-12 max-w-2xl mx-auto"
+          >
+            {lang === 'ar' 
+              ? 'اكتشف مجموعة أحذية فاخرة بتصميم عصري وجودة لا مثيل لها'
+              : 'Discover premium footwear with modern design and unmatched quality'
+            }
+          </motion.p>
+          
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
+          >
+            <Link to="/products">
+              <GlassButton 
+                variant="primary"
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                <FiShoppingBag />
+                {t("shopNow")}
+              </GlassButton>
+            </Link>
+            <Link to="/about">
+              <GlassButton 
+                variant="secondary"
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                {lang === 'ar' ? 'عن سوليفا' : 'About Soleva'}
+                <FiArrowRight />
+              </GlassButton>
             </Link>
           </motion.div>
-        ))}
-      </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="section" aria-labelledby="features-title">
+        <div className="container">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-16"
+          >
+            <h2 id="features-title" className="mb-4">
+              {lang === 'ar' ? 'لماذا تختار سوليفا؟' : 'Why Choose Soleva?'}
+            </h2>
+            <p className="text-xl max-w-2xl mx-auto">
+              {lang === 'ar' 
+                ? 'نقدم لك أفضل تجربة تسوق مع ضمان الجودة والخدمة المتميزة'
+                : 'We provide the best shopping experience with quality assurance and exceptional service'
+              }
+            </p>
+          </motion.div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="feature-card"
+              >
+                <GlassCard className="text-center h-full">
+                  <div className="text-primary mb-6 flex justify-center">
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-xl font-semibold mb-4">
+                    {feature.title}
+                  </h3>
+                  <p className="text-text-secondary leading-relaxed">
+                    {feature.description}
+                  </p>
+                </GlassCard>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Featured Products */}
-      <SectionTitle>{t("products")}</SectionTitle>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {products.slice(0, 3).map((prod, index) => (
+      <section className="section" aria-labelledby="featured-title">
+        <div className="container">
           <motion.div
-            key={prod.id}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-16"
           >
-            <Link to={`/product/${prod.id}`}>
-              <div className="glass p-6 rounded-2xl shadow-xl border border-white/25 group hover:shadow-2xl transition-all duration-300">
-                <div className="overflow-hidden rounded-xl mb-4">
-                  <img 
-                    src={prod.image} 
-                    alt={prod.name[lang]}
-                    className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500" 
-                  />
-                </div>
-                <div className="font-bold text-lg mb-2 text-[#111]">{prod.name[lang]}</div>
-                <div className="text-[#d1b16a] font-bold text-xl">{prod.price} {t("egp")}</div>
-                <p className="text-gray-600 text-sm mt-2 line-clamp-2">{prod.desc[lang]}</p>
-              </div>
+            <h2 id="featured-title" className="mb-4">
+              {t("featuredProducts")}
+            </h2>
+            <p className="text-xl max-w-2xl mx-auto">
+              {lang === 'ar' 
+                ? 'منتجات مختارة بعناية خصيصاً لك'
+                : 'Handpicked items just for you'
+              }
+            </p>
+          </motion.div>
+          
+          <div className="mobile-products-grid sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {featuredProducts.map((product, index) => (
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                whileHover={{ y: -10, scale: 1.03 }}
+               className="product-card group interactive-hover"
+              >
+                <Link to={`/product/${product.id}`} className="block h-full">
+                 <div className="product-card-image">
+                    <img 
+                      src={product.image} 
+                      alt={product.name[lang]}
+                      loading={index < 3 ? "eager" : "lazy"}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-115"
+                    />
+                    <FavoriteButton productId={product.id} />
+                  </div>
+                  
+                 <div className="product-card-content">
+                   <h3 className="product-card-title">
+                      {product.name[lang]}
+                    </h3>
+                   <p className="product-card-description">
+                      {product.desc[lang]}
+                    </p>
+                   <div className="product-card-price">
+                      {product.price} {t("egp")}
+                    </div>
+                   <div className="product-card-actions">
+                      <GlassButton 
+                        variant="primary"
+                        className="w-full text-[#000000]"
+                      >
+                        {t("viewDetails")}
+                      </GlassButton>
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+          
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.8 }}
+            className="text-center mt-12"
+          >
+            <Link to="/products">
+              <GlassButton 
+                variant="secondary"
+                size="lg"
+              >
+                {lang === 'ar' ? 'عرض جميع المنتجات' : 'View All Products'}
+                <FiArrowRight />
+              </GlassButton>
             </Link>
           </motion.div>
-        ))}
-      </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="section">
+        <div className="container">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8 }}
+          >
+            <GlassCard className="text-center max-w-4xl mx-auto">
+              <h2 className="mb-6">
+                {lang === 'ar' 
+                  ? 'مستعد لتجربة الجودة الفائقة؟'
+                  : 'Ready to Experience Premium Quality?'
+                }
+              </h2>
+              <p className="text-xl mb-8 leading-relaxed">
+                {lang === 'ar'
+                  ? 'انضم إلى آلاف العملاء الراضين الذين يثقون في سوليفا'
+                  : 'Join thousands of satisfied customers who trust Soleva for their premium needs'
+                }
+              </p>
+              <Link to="/products">
+                <GlassButton 
+                  variant="primary"
+                  size="lg"
+                >
+                  <FiShoppingBag />
+                  {t("shopNow")}
+                </GlassButton>
+              </Link>
+            </GlassCard>
+          </motion.div>
+        </div>
+      </section>
     </div>
   );
 }
